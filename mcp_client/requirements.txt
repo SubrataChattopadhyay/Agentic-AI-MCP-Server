@@ -1,2 +1,0 @@
-# MCP Client Requirements
-requests>=2.31.0
