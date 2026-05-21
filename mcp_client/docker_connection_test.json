@@ -1,0 +1,12 @@
+{
+  "docker_running": true,
+  "servers_running": [
+    "core",
+    "ai-insight",
+    "legal-hold",
+    "property-extraction",
+    "vector-search"
+  ],
+  "total_servers": 5,
+  "all_healthy": false
+}

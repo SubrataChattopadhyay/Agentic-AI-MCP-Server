@@ -1,0 +1,163 @@
+version: '3.8'
+
+services:
+  # MCP HTTP Server - Exposes MCP servers via REST API
+  mcp-http-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mcp-http-server
+    command: ["python", "mcp_http_sse_server.py"]
+    environment:
+      - SERVER_URL=${SERVER_URL}
+      - USERNAME=${USERNAME}
+      - PASSWORD=${PASSWORD}
+      - OBJECT_STORE=${OBJECT_STORE}
+      - SSL_ENABLED=${SSL_ENABLED:-/certs/server.crt}
+      - TOKEN_SSL_ENABLED=${TOKEN_SSL_ENABLED:-/certs/server.crt}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - TOKEN_REFRESH=${TOKEN_REFRESH:-1800}
+      - REQUEST_TIMEOUT=${REQUEST_TIMEOUT:-30.0}
+      - RESOURCES_PREFIX_VALIDATION=${RESOURCES_PREFIX_VALIDATION:-warn}
+    ports:
+      - "8000:8000"
+    volumes:
+      - C:/Bob_Projects_2026/FILENET_MCP_SERVER_MAY_2026/ibmejsentdemo.us-south.containers.appdomain.cloud-Dev.crt:/certs/server.crt:ro
+    restart: unless-stopped
+    networks:
+      - mcp-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # Core MCP Server
+  core-mcp-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: core-cs-mcp-server
+    command: ["core-cs-mcp-server"]
+    environment:
+      - SERVER_URL=${SERVER_URL}
+      - USERNAME=${USERNAME}
+      - PASSWORD=${PASSWORD}
+      - OBJECT_STORE=${OBJECT_STORE}
+      - SSL_ENABLED=${SSL_ENABLED:-/certs/server.crt}
+      - TOKEN_SSL_ENABLED=${TOKEN_SSL_ENABLED:-/certs/server.crt}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - TOKEN_REFRESH=${TOKEN_REFRESH:-1800}
+      - REQUEST_TIMEOUT=${REQUEST_TIMEOUT:-30.0}
+      - RESOURCES_FOLDER=${RESOURCES_FOLDER_CORE:-/resources}
+      - RESOURCES_PREFIX_VALIDATION=${RESOURCES_PREFIX_VALIDATION:-warn}
+    volumes:
+      - C:/Bob_Projects_2026/FILENET_MCP_SERVER_MAY_2026/ibmejsentdemo.us-south.containers.appdomain.cloud-Dev.crt:/certs/server.crt:ro
+    restart: unless-stopped
+    networks:
+      - mcp-network
+
+  # AI Document Insight MCP Server
+  ai-document-insight-mcp-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai-document-insight-cs-mcp-server
+    command: ["ai-document-insight-cs-mcp-server"]
+    environment:
+      - SERVER_URL=${SERVER_URL}
+      - USERNAME=${USERNAME}
+      - PASSWORD=${PASSWORD}
+      - OBJECT_STORE=${OBJECT_STORE}
+      - SSL_ENABLED=${SSL_ENABLED:-/certs/server.crt}
+      - TOKEN_SSL_ENABLED=${TOKEN_SSL_ENABLED:-/certs/server.crt}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - TOKEN_REFRESH=${TOKEN_REFRESH:-1800}
+      - REQUEST_TIMEOUT=${REQUEST_TIMEOUT:-30.0}
+      - RESOURCES_FOLDER=${RESOURCES_FOLDER_AI:-/resources/AIDocumentInsight}
+      - RESOURCES_PREFIX_VALIDATION=${RESOURCES_PREFIX_VALIDATION:-warn}
+    volumes:
+      - C:/Bob_Projects_2026/FILENET_MCP_SERVER_MAY_2026/ibmejsentdemo.us-south.containers.appdomain.cloud-Dev.crt:/certs/server.crt:ro
+    restart: unless-stopped
+    networks:
+      - mcp-network
+
+  # Legal Hold MCP Server
+  legal-hold-mcp-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: legal-hold-cs-mcp-server
+    command: ["legal-hold-cs-mcp-server"]
+    environment:
+      - SERVER_URL=${SERVER_URL}
+      - USERNAME=${USERNAME}
+      - PASSWORD=${PASSWORD}
+      - OBJECT_STORE=${OBJECT_STORE}
+      - SSL_ENABLED=${SSL_ENABLED:-/certs/server.crt}
+      - TOKEN_SSL_ENABLED=${TOKEN_SSL_ENABLED:-/certs/server.crt}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - TOKEN_REFRESH=${TOKEN_REFRESH:-1800}
+      - REQUEST_TIMEOUT=${REQUEST_TIMEOUT:-30.0}
+      - RESOURCES_FOLDER=${RESOURCES_FOLDER_LH:-/resources/LegalHold}
+      - RESOURCES_PREFIX_VALIDATION=${RESOURCES_PREFIX_VALIDATION:-warn}
+    volumes:
+      - C:/Bob_Projects_2026/FILENET_MCP_SERVER_MAY_2026/ibmejsentdemo.us-south.containers.appdomain.cloud-Dev.crt:/certs/server.crt:ro
+    restart: unless-stopped
+    networks:
+      - mcp-network
+
+  # Property Extraction and Classification MCP Server
+  property-extraction-mcp-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: property-extraction-cs-mcp-server
+    command: ["property-extraction-and-classification-cs-mcp-server"]
+    environment:
+      - SERVER_URL=${SERVER_URL}
+      - USERNAME=${USERNAME}
+      - PASSWORD=${PASSWORD}
+      - OBJECT_STORE=${OBJECT_STORE}
+      - SSL_ENABLED=${SSL_ENABLED:-/certs/server.crt}
+      - TOKEN_SSL_ENABLED=${TOKEN_SSL_ENABLED:-/certs/server.crt}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - TOKEN_REFRESH=${TOKEN_REFRESH:-1800}
+      - REQUEST_TIMEOUT=${REQUEST_TIMEOUT:-30.0}
+      - RESOURCES_FOLDER=${RESOURCES_FOLDER_PE:-/resources/Classification}
+      - RESOURCES_PREFIX_VALIDATION=${RESOURCES_PREFIX_VALIDATION:-warn}
+    volumes:
+      - C:/Bob_Projects_2026/FILENET_MCP_SERVER_MAY_2026/ibmejsentdemo.us-south.containers.appdomain.cloud-Dev.crt:/certs/server.crt:ro
+    restart: unless-stopped
+    networks:
+      - mcp-network
+
+  # Vector Search MCP Server
+  vector-search-mcp-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: vector-search-cs-mcp-server
+    command: ["vector-search-cs-mcp-server"]
+    environment:
+      - SERVER_URL=${SERVER_URL}
+      - USERNAME=${USERNAME}
+      - PASSWORD=${PASSWORD}
+      - OBJECT_STORE=${OBJECT_STORE}
+      - SSL_ENABLED=${SSL_ENABLED:-/certs/server.crt}
+      - TOKEN_SSL_ENABLED=${TOKEN_SSL_ENABLED:-/certs/server.crt}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - TOKEN_REFRESH=${TOKEN_REFRESH:-1800}
+      - REQUEST_TIMEOUT=${REQUEST_TIMEOUT:-30.0}
+    volumes:
+      - C:/Bob_Projects_2026/FILENET_MCP_SERVER_MAY_2026/ibmejsentdemo.us-south.containers.appdomain.cloud-Dev.crt:/certs/server.crt:ro
+    restart: unless-stopped
+    networks:
+      - mcp-network
+
+networks:
+  mcp-network:
+    driver: bridge
+
+# Made with Bob

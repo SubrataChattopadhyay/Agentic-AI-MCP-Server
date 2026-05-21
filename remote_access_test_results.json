@@ -1,0 +1,18 @@
+{
+  "local_ip": "192.168.1.3",
+  "port": 8000,
+  "test_results": {
+    "localhost": {
+      "health": true,
+      "servers": true,
+      "tools": false
+    },
+    "local IP": {
+      "health": true,
+      "servers": true,
+      "tools": false
+    }
+  },
+  "all_passed": false,
+  "remote_url": "http://192.168.1.3:8000/servers/core"
+}

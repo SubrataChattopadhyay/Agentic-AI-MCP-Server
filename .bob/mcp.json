@@ -1,0 +1,71 @@
+{
+  "mcpServers": {
+    "filenet-docker-core": {
+      "command": "docker",
+      "args": [
+        "exec",
+        "-i",
+        "core-cs-mcp-server",
+        "core-cs-mcp-server"
+      ],
+      "disabled": false,
+      "alwaysAllow": []
+    },
+    "filenet-docker-ai-insight": {
+      "command": "docker",
+      "args": [
+        "exec",
+        "-i",
+        "ai-document-insight-cs-mcp-server",
+        "ai-document-insight-cs-mcp-server"
+      ],
+      "disabled": false,
+      "alwaysAllow": []
+    },
+    "filenet-docker-legal-hold": {
+      "command": "docker",
+      "args": [
+        "exec",
+        "-i",
+        "legal-hold-cs-mcp-server",
+        "legal-hold-cs-mcp-server"
+      ],
+      "disabled": false,
+      "alwaysAllow": []
+    },
+    "filenet-docker-property-extraction": {
+      "command": "docker",
+      "args": [
+        "exec",
+        "-i",
+        "property-extraction-cs-mcp-server",
+        "property-extraction-and-classification-cs-mcp-server"
+      ],
+      "disabled": false,
+      "alwaysAllow": []
+    },
+    "filenet-docker-vector-search": {
+      "command": "docker",
+      "args": [
+        "exec",
+        "-i",
+        "vector-search-cs-mcp-server",
+        "vector-search-cs-mcp-server"
+      ],
+      "disabled": false,
+      "alwaysAllow": []
+    },
+    "filenet-http-localhost": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-http",
+        "http://localhost:8000"
+      ],
+      "disabled": false,
+      "alwaysAllow": []
+    }
+  }
+}
+
+// Made with Bob

@@ -1,0 +1,1622 @@
+{
+  "server": "core",
+  "connection": "http",
+  "url": "http://localhost:8000",
+  "tool_count": 26,
+  "tools": [
+    {
+      "name": "get_document_versions",
+      "description": "Retrieves all versions in the version series that includes the specified document.\nThis returns all versions (past, current, and future) that belong to the same version series.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "description": "The document id or path (required). This can be either the document's ID (GUID)\nor its path in the repository (e.g., \"/Folder1/document.pdf\")."
+          }
+        },
+        "required": [
+          "identifier"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_document_text_extract",
+      "description": "Retrieves a document's text extract content.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "description": "The document id or path (required). This can be either the document's ID (GUID)\nor its path in the repository (e.g., \"/Folder1/document.pdf\")."
+          }
+        },
+        "required": [
+          "identifier"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "create_document",
+      "description": "**PREREQUISITES IN ORDER**: To use this tool, you MUST call two other tools first in a specific sequence.\n1. determine_class tool to get the class_identifier.\n2. get_class_property_descriptions to get a list of valid properties for the given class_identifier\n\nDescription:\nCreates a document in the content repository with specified properties.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "class_identifier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The class identifier for the document. If not provided, defaults to \"Document\"."
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The unique GUID for the document. If not provided, a new GUID with curly braces will be generated."
+          },
+          "document_properties": {
+            "anyOf": [
+              {
+                "description": "Input for document properties.",
+                "properties": {
+                  "properties": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "description": "Represents a property with an identifier and scalar value.",
+                          "properties": {
+                            "identifier": {
+                              "description": "Property identifier",
+                              "type": "string"
+                            },
+                            "value": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "boolean"
+                                },
+                                {},
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null,
+                              "description": "Property value"
+                            }
+                          },
+                          "required": [
+                            "identifier"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Properties for Document"
+                  },
+                  "name": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Name sets DocumentTitle or whatever property is configured as the Name property"
+                  },
+                  "owner": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Owner"
+                  },
+                  "content": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Content can be specified if this represents a Reservation document or document creation"
+                  },
+                  "mimeType": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Mime type"
+                  },
+                  "compoundDocumentState": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Compound document state"
+                  },
+                  "cmRetentionDate": {
+                    "anyOf": [
+                      {
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Retention date"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Properties for the document including name, content, mimeType, etc."
+          },
+          "file_in_folder_identifier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The identifier or path of the folder to file the document in. This always starts with \"/\"."
+          },
+          "checkin_action": {
+            "anyOf": [
+              {
+                "description": "Input for document check-in action.",
+                "properties": {
+                  "autoClassify": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Whether to automatically classify the document. User must explicitly set this value, else it will be None by default"
+                  },
+                  "checkinMinorVersion": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": false,
+                    "description": "Whether to check in as a minor version. By default, this is False since we always check in as major version unless specified by the user."
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": {
+              "autoClassify": null,
+              "checkinMinorVersion": false
+            },
+            "description": "Check-in action parameters. CheckinMinorVersion should always be included."
+          },
+          "file_paths": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional list of file paths to upload as the document's content."
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "update_document_properties",
+      "description": "**PREREQUISITES**: Before using this tool, you MUST call ONE of these tools first:\n1. property_extraction - For content based property extraction workflows (provides class specific property names and document text content for AI-based extraction)\n2. get_class_property_descriptions - For general property updates (provides full property metadata including data types, cardinality, etc.)\n\nDescription:\nUpdates an existing document's properties in the content repository.\nThis tool ONLY updates properties and does NOT change the document's class.\nTo change a document's class, use the update_document_class tool instead.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "description": "The document id or path (required). This can be either the document's ID (GUID) or its path in the repository (e.g., \"/Folder1/document.pdf\")."
+          },
+          "document_properties": {
+            "anyOf": [
+              {
+                "description": "Input for document properties.",
+                "properties": {
+                  "properties": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "description": "Represents a property with an identifier and scalar value.",
+                          "properties": {
+                            "identifier": {
+                              "description": "Property identifier",
+                              "type": "string"
+                            },
+                            "value": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "boolean"
+                                },
+                                {},
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null,
+                              "description": "Property value"
+                            }
+                          },
+                          "required": [
+                            "identifier"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Properties for Document"
+                  },
+                  "name": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Name sets DocumentTitle or whatever property is configured as the Name property"
+                  },
+                  "owner": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Owner"
+                  },
+                  "content": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Content can be specified if this represents a Reservation document or document creation"
+                  },
+                  "mimeType": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Mime type"
+                  },
+                  "compoundDocumentState": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Compound document state"
+                  },
+                  "cmRetentionDate": {
+                    "anyOf": [
+                      {
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Retention date"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Properties to update for the document including name, mimeType, etc."
+          }
+        },
+        "required": [
+          "identifier"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "update_document_class",
+      "description": "**PREREQUISITES**: Before using this tool, you MUST call ONE of these tools first:\n1. list_all_classes - Call this tool only IF IT EXISTS and the user is using a (re)classification workflow where we need highest accuracy.\n2. determine_class - For general class update.\n\nDescription:\nChanges a document's class in the content repository.\nWARNING: Changing a document's class can result in loss of properties if the new class\ndoes not have the same properties as the old class. Properties that don't exist in the\nnew class will be removed from the document.\n\nThis tool ONLY changes the document's class and does NOT update any properties.\nTo update properties after changing the class, use the update_document_properties tool.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "description": "The document id or path (required). This can be either the document's ID (GUID) or its path in the repository (e.g., \"/Folder1/document.pdf\")."
+          },
+          "class_identifier": {
+            "type": "string",
+            "description": "The new class identifier for the document (required)."
+          }
+        },
+        "required": [
+          "identifier",
+          "class_identifier"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "checkin_document",
+      "description": "Checks in a document in the content repository with specified properties.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "description": "The identifier (required). This can be either a reservation_id or document_id.\nReservation ID (GUID) is prioritized.\nOtherwise, we use document_id (GUID)."
+          },
+          "checkin_action": {
+            "anyOf": [
+              {
+                "description": "Input for document check-in action.",
+                "properties": {
+                  "autoClassify": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Whether to automatically classify the document. User must explicitly set this value, else it will be None by default"
+                  },
+                  "checkinMinorVersion": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": false,
+                    "description": "Whether to check in as a minor version. By default, this is False since we always check in as major version unless specified by the user."
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": {
+              "autoClassify": null,
+              "checkinMinorVersion": false
+            },
+            "description": "Check-in action parameters for the document."
+          },
+          "document_properties": {
+            "anyOf": [
+              {
+                "description": "Input for document properties.",
+                "properties": {
+                  "properties": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "description": "Represents a property with an identifier and scalar value.",
+                          "properties": {
+                            "identifier": {
+                              "description": "Property identifier",
+                              "type": "string"
+                            },
+                            "value": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "boolean"
+                                },
+                                {},
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null,
+                              "description": "Property value"
+                            }
+                          },
+                          "required": [
+                            "identifier"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Properties for Document"
+                  },
+                  "name": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Name sets DocumentTitle or whatever property is configured as the Name property"
+                  },
+                  "owner": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Owner"
+                  },
+                  "content": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Content can be specified if this represents a Reservation document or document creation"
+                  },
+                  "mimeType": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Mime type"
+                  },
+                  "compoundDocumentState": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Compound document state"
+                  },
+                  "cmRetentionDate": {
+                    "anyOf": [
+                      {
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Retention date"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Properties to update for the document during check-in."
+          },
+          "file_paths": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional list of file paths to upload as the document's content."
+          }
+        },
+        "required": [
+          "identifier"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "checkout_document",
+      "description": "Checks out a document in the content repository.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "description": "The document id or path (required). This can be either the document's ID (GUID) or its path in the repository (e.g., \"/Folder1/document.pdf\")."
+          },
+          "document_properties": {
+            "anyOf": [
+              {
+                "description": "Input for document properties.",
+                "properties": {
+                  "properties": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "description": "Represents a property with an identifier and scalar value.",
+                          "properties": {
+                            "identifier": {
+                              "description": "Property identifier",
+                              "type": "string"
+                            },
+                            "value": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "boolean"
+                                },
+                                {},
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null,
+                              "description": "Property value"
+                            }
+                          },
+                          "required": [
+                            "identifier"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Properties for Document"
+                  },
+                  "name": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Name sets DocumentTitle or whatever property is configured as the Name property"
+                  },
+                  "owner": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Owner"
+                  },
+                  "content": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Content can be specified if this represents a Reservation document or document creation"
+                  },
+                  "mimeType": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Mime type"
+                  },
+                  "compoundDocumentState": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Compound document state"
+                  },
+                  "cmRetentionDate": {
+                    "anyOf": [
+                      {
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Retention date"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Properties to update for the document during check-out."
+          },
+          "checkout_action": {
+            "anyOf": [
+              {
+                "description": "Input for document check-out action.",
+                "properties": {
+                  "reservationId": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "ID for the reservation"
+                  },
+                  "reservationType": {
+                    "anyOf": [
+                      {
+                        "description": "Specifies the type of reservation created for a checked-out document.",
+                        "enum": [
+                          "COLLABORATIVE",
+                          "EXCLUSIVE",
+                          "OBJECT_STORE_DEFAULT"
+                        ],
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Type of reservation (COLLABORATIVE, EXCLUSIVE, or OBJECT_STORE_DEFAULT)"
+                  },
+                  "reservationClass": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Class for the reservation"
+                  },
+                  "reservationProperties": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "description": "Represents a property with an identifier and scalar value.",
+                          "properties": {
+                            "identifier": {
+                              "description": "Property identifier",
+                              "type": "string"
+                            },
+                            "value": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "boolean"
+                                },
+                                {},
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null,
+                              "description": "Property value"
+                            }
+                          },
+                          "required": [
+                            "identifier"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Properties for the reservation"
+                  },
+                  "reservationObjectProperties": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "description": "Object property input.",
+                          "properties": {},
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Object properties for the reservation"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Check-out action parameters for the document."
+          },
+          "download_folder_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional path to a folder where the document content will be downloaded.\nIf not provided but content download is needed, the user will be prompted to provide it."
+          }
+        },
+        "required": [
+          "identifier"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "delete_version_series",
+      "description": "Deletes an entire version series (all versions of a document) in the content repository.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "version_series_id": {
+            "type": "string",
+            "description": "The version series ID (GUID) to delete. If you don't have the version series ID,\nfirst call get_document_property on the document to get the version series ID."
+          }
+        },
+        "required": [
+          "version_series_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "delete_document_version",
+      "description": "Deletes a specific document version in the content repository.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "description": "The document id or path (required). This can be either the document's ID (GUID)\nor its path in the repository (e.g., \"/Folder1/document.pdf\")."
+          }
+        },
+        "required": [
+          "identifier"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_document_properties",
+      "description": "Retrieves a document's properties from the content repository by ID or path.\n\nNote: Use this tool ONLY when you need to retrieve a document using its ID or file path.\nFor searching documents by other properties, use the repository_search tool instead.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "description": "The document id or path (required). This can be either the document's ID (GUID) or its path in the repository (e.g., \"/Folder1/document.pdf\")."
+          }
+        },
+        "required": [
+          "identifier"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "cancel_document_checkout",
+      "description": "Cancels a document checkout in the content repository.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "description": "The identifier (required). This can be either a reservation_id or document_id.\nReservation ID (GUID) is prioritized.\nOtherwise, we use document_id (GUID)."
+          }
+        },
+        "required": [
+          "identifier"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "document_search",
+      "description": "**PREREQUISITES IN ORDER**: To use this tool, you MUST call two other tools first in a specific sequence.\n1. determine_class tool to get the class_name for search_class. The search class must be a document class or\n   a document subclass.\n2. get_searchable_property_descriptions to get a list of valid property_name for search_properties\n\nDescription:\nThis tool will execute a request to search for documents based on content and the metadata criteria.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "search_parameters": {
+            "description": "Complete set of parameters for executing a repository search.",
+            "properties": {
+              "search_class": {
+                "description": "The class to search for. Must be a valid class in the repository.",
+                "type": "string"
+              },
+              "search_properties": {
+                "description": "List of filter conditions to apply to the search. All conditions are combined with AND logic. If no conditions exist, we return all objects of the given class",
+                "items": {
+                  "description": "Defines a single search condition/filter to be applied during repository searches.",
+                  "properties": {
+                    "property_name": {
+                      "description": "The name of the property to filter on. Must be a valid property for the specified class as obtained from the get_searchable_class_properties_tool .",
+                      "type": "string"
+                    },
+                    "property_value": {
+                      "description": "The value to filter by. Format should match the property's data type.",
+                      "type": "string"
+                    },
+                    "operator": {
+                      "description": "The comparison operator that defines how property_name and property_value are compared. Use CONTAINS for substring matching, STARTS/ENDS for prefix/suffix matching. Use standard SQL operators: =, >, <, >=, <=, != for other properties.",
+                      "enum": [
+                        "=",
+                        ">",
+                        "<",
+                        ">=",
+                        "<=",
+                        "!=",
+                        "CONTAINS",
+                        "STARTS",
+                        "ENDS"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "property_name",
+                    "property_value",
+                    "operator"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "search_class",
+              "search_properties"
+            ],
+            "type": "object"
+          },
+          "search_term": {
+            "default": "",
+            "type": "string",
+            "description": "The words for CBR search. This will be used to search for documents based on their CBR indexed content and metadata\nIf empty string or None, then only search by metadata."
+          },
+          "max_results": {
+            "default": 10,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "search_parameters"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "create_folder",
+      "description": "**PREREQUISITES IN ORDER**: To use this tool, you MUST call two other tools first in a specific sequence.\n1. determine_class tool to get the class_identifier.\n2. get_class_property_descriptions to get a list of valid properties for the given class_identifier\n\n\nCreates a folder in the content repository with specified properties. This tool interfaces with the GraphQL API\nto create a new folder object with the provided parameters.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "parent_folder": {
+            "type": "string"
+          },
+          "class_identifier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "folder_properties": {
+            "anyOf": [
+              {
+                "description": "Input for folder properties.",
+                "properties": {
+                  "properties": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "description": "Represents a property with an identifier and scalar value.",
+                          "properties": {
+                            "identifier": {
+                              "description": "Property identifier",
+                              "type": "string"
+                            },
+                            "value": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "boolean"
+                                },
+                                {},
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null,
+                              "description": "Property value"
+                            }
+                          },
+                          "required": [
+                            "identifier"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Properties for Folder"
+                  },
+                  "name": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Name sets folder name or whatever property is configured as the Name property"
+                  },
+                  "owner": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Owner"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "name",
+          "parent_folder"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "delete_folder",
+      "description": "Deletes a folder in the content repository. This tool interfaces with the GraphQL API\nto delete a folder object with the provided id.\n\n\n:param id_or_path       string  Yes     The unique identifier or path for the folder. If not provided, an error will be returned.\n\n:returns: If successful, return the folder id.\n Else, return a ToolError instance that describes the error.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "id_or_path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id_or_path"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "unfile_document",
+      "description": "Unfile a document from a folder in the content repository. This tool interfaces with the GraphQL API\nto unfile document from folder with the provided ids.\n\n\n:param folder_id_or_path        string  Yes     The unique identifier or path for the folder. If not provided, an error will be returned.\n:param document_id      string  Yes     The unique identifier for the document. If not provided, an error will be returned.\n\n:returns: If successful, return the folder id.\n Else, return a ToolError instance that describes the error.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "folder_id_or_path": {
+            "type": "string"
+          },
+          "document_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "folder_id_or_path",
+          "document_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "file_document",
+      "description": "File a document to a folder in the content repository. This tool interfaces with the GraphQL API\nto create a referential containment relationship between a document and a folder.\n\n:param document_id_or_path      string  Yes     The unique identifier or path for the document.\n:param folder_id_or_path        string  Yes     The unique identifier or path for the folder.\n\n:returns: If successful, returns the reference containment relationship ID\n\n Else, return a ToolError instance that describes the error.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "document_id_or_path": {
+            "type": "string"
+          },
+          "folder_id_or_path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "document_id_or_path",
+          "folder_id_or_path"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "update_folder",
+      "description": "**PREREQUISITES IN ORDER**: To use this tool, you MUST call two other tools first in a specific sequence.\n1. determine_class tool to get the class_identifier.\n2. get_class_property_descriptions to get a list of valid properties for the given class_identifier\n\nDescription:\nUpdates an existing folder in the content repository with specified properties.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "description": "String The folder identifier or path (required). This can be either the folder's ID (GUID) or its path in the repository (e.g., \"/Folder1/folder123\")."
+          },
+          "class_identifier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "String Optional. The class identifier for the folder. If provided, allows changing the folder's class."
+          },
+          "folder_properties": {
+            "anyOf": [
+              {
+                "description": "Input for folder properties.",
+                "properties": {
+                  "properties": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "description": "Represents a property with an identifier and scalar value.",
+                          "properties": {
+                            "identifier": {
+                              "description": "Property identifier",
+                              "type": "string"
+                            },
+                            "value": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "boolean"
+                                },
+                                {},
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null,
+                              "description": "Property value"
+                            }
+                          },
+                          "required": [
+                            "identifier"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Properties for Folder"
+                  },
+                  "name": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Name sets folder name or whatever property is configured as the Name property"
+                  },
+                  "owner": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Owner"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "FolderPropertiesInput Properties to update for the folder including name, etc"
+          }
+        },
+        "required": [
+          "identifier"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_folder_documents",
+      "description": "Retrieves a folder's contained documents.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "folder_id_or_path": {
+            "type": "string",
+            "description": "The folder id or path."
+          }
+        },
+        "required": [
+          "folder_id_or_path"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_folder_detail",
+      "description": "Description:\nGet an existing folder in the content repository information given a folder id",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "description": "The folder identifier (required). This can be either the folder's ID (GUID)."
+          }
+        },
+        "required": [
+          "identifier"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "list_root_classes",
+      "description": "List all available root class types in the repository.\n\nThis tool should be called first to get a list of valid root class names\nbefore using the list_all_classes tool.\n\n:returns: A list of all available root class types (e.g., [\"Document\", \"Folder\", \"Annotation\", \"CustomObject\"])",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      }
+    },
+    {
+      "name": "determine_class",
+      "description": "Find classes that match the given keywords by looking for substring matches in class names and descriptions.\n\nIMPORTANT:\nTo get a list of all valid class names that can be used with this tool, you **MUST** first call the `list_root_classes_tool` tool.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root_class": {
+            "type": "string",
+            "description": "The root class to search within (eg. \"Document\", \"Folder\")"
+          },
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "description": "Up to 3 words from the user's message that might contain the class's name"
+          }
+        },
+        "required": [
+          "root_class",
+          "keywords"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_class_property_descriptions",
+      "description": "Retrieves ALL properties of a class including system properties.\n\nIMPORTANT: Use this tool ONLY for general document updates where you need to see ALL properties\nof a class, including system-owned and hidden properties.\n\nDO NOT use this tool for property extraction workflows.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "class_symbolic_name": {
+            "type": "string",
+            "description": "The symbolic name of the class to retrieve properties for"
+          }
+        },
+        "required": [
+          "class_symbolic_name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_searchable_property_descriptions",
+      "description": "Retrieves only the searchable properties of a class.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "class_symbolic_name": {
+            "type": "string",
+            "description": "The symbolic name of the class to retrieve searchable properties for"
+          }
+        },
+        "required": [
+          "class_symbolic_name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "repository_object_search",
+      "description": "**PREREQUISITES IN ORDER**: To use this tool, you MUST call two other tools first in a specific sequence.\n1. determine_class tool to get the class_name for search_class.\n2. get_searchable_property_descriptions to get a list of valid property_name for search_properties\n\nDescription:\nThis tool retrieves repository objects other than Document instances.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "search_parameters": {
+            "description": "Complete set of parameters for executing a repository search.",
+            "properties": {
+              "search_class": {
+                "description": "The class to search for. Must be a valid class in the repository.",
+                "type": "string"
+              },
+              "search_properties": {
+                "description": "List of filter conditions to apply to the search. All conditions are combined with AND logic. If no conditions exist, we return all objects of the given class",
+                "items": {
+                  "description": "Defines a single search condition/filter to be applied during repository searches.",
+                  "properties": {
+                    "property_name": {
+                      "description": "The name of the property to filter on. Must be a valid property for the specified class as obtained from the get_searchable_class_properties_tool .",
+                      "type": "string"
+                    },
+                    "property_value": {
+                      "description": "The value to filter by. Format should match the property's data type.",
+                      "type": "string"
+                    },
+                    "operator": {
+                      "description": "The comparison operator that defines how property_name and property_value are compared. Use CONTAINS for substring matching, STARTS/ENDS for prefix/suffix matching. Use standard SQL operators: =, >, <, >=, <=, != for other properties.",
+                      "enum": [
+                        "=",
+                        ">",
+                        "<",
+                        ">=",
+                        "<=",
+                        "!=",
+                        "CONTAINS",
+                        "STARTS",
+                        "ENDS"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "property_name",
+                    "property_value",
+                    "operator"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "search_class",
+              "search_properties"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "search_parameters"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "lookup_documents_by_name",
+      "description": "",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "description": "Up to 3 words from the user's message that might contain the document's name.\nAvoid using very common words such as \"and\", \"or\", \"the\", etc."
+          },
+          "class_symbolic_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "If specified, a specific document class to look in for matching documents.\nThe root Document class is used by default. Specify a class only if the user indicates\nthat the documents should belong to a specific class. Use the determine_class tool to lookup\nthe class symbolic name based on the user's message."
+          }
+        },
+        "required": [
+          "keywords"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "lookup_documents_by_path",
+      "description": "**PREREQUISITE**: To use this tool, you MUST call the determine_class tool first to get the class_symbolic_name.\n                  If the user does not specify a specific clas then call determine_class with the root Document class.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "keywords_at_path_levels": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "description": "A list of lists of keywords to search for at each path level.\nThe first dimension list is the number of path\nlevels entered by the user. For each path level a sub list contains up to 3 words\nfrom the user's message for that level that might contain either the intermediate folder\nname or the actual document's containment name.\nAvoid using very common words such as \"and\", \"or\", \"the\", etc. for these keywords.\nNote that the matching of documents by path is based on the containment names of the documents\nfiled in the folder, not the name of the documents themselves.\nThe containment names of documents are usually the same or similar to the documents but\nthey can be different in some scenarios."
+          },
+          "class_symbolic_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "If specified, a specific document class to look in for matching documents.\nThe root Document class is used by default. Specify a class only if the user indicates\nthat the documents should belong to a specific class."
+          }
+        },
+        "required": [
+          "keywords_at_path_levels"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}
